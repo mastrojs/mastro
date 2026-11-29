@@ -1,6 +1,3 @@
 .DS_Store
-.node_modules/
 .vscode-test-web
-mastro/
-out/
 *.vsix

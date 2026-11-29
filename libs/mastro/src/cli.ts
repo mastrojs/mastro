@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs, type ParseArgsOptionDescriptor } from "node:util";
 
-import { generate } from "./generator.ts";
+import { generate } from "./generator/generator.ts";
 import type { Mastro } from "./mastro.ts";
 import { findRoutes } from "./servers/fileRouter.ts";
 

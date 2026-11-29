@@ -4,27 +4,25 @@ import { test } from "node:test";
 import { Mastro } from "../mastro.ts";
 import type { Context, Middleware } from "../types/middleware.d.ts";
 
-(globalThis.document as any) = {
-  fs: {
-    findFiles: () => {
-      return [
-        "routes/index.server.ts",
-        "routes/[...slug]/test.server.ts",
-        "routes/[...slug]/index.server.ts",
-        "routes/.well-known/foo/bar.server.ts",
-        "routes/blog/index.server.ts",
-        "routes/blog/[slug].server.ts",
-        "routes/blog/override.server.ts",
-        "routes/blog/2026.server.ts",
-        "routes/blog/About.server.ts",
-        "routes/blog/.well-known/foo.server.ts",
-        "routes/blog/[...slug].server.ts",
-      ];
-    },
+(globalThis as any)._fs = {
+  findFiles: () => {
+    return [
+      "routes/index.server.ts",
+      "routes/[...slug]/test.server.ts",
+      "routes/[...slug]/index.server.ts",
+      "routes/.well-known/foo/bar.server.ts",
+      "routes/blog/index.server.ts",
+      "routes/blog/[slug].server.ts",
+      "routes/blog/override.server.ts",
+      "routes/blog/2026.server.ts",
+      "routes/blog/About.server.ts",
+      "routes/blog/.well-known/foo.server.ts",
+      "routes/blog/[...slug].server.ts",
+    ];
   },
 };
 
-// Both modules initialize fs.ts, which must capture the document.fs mock above.
+// Both modules initialize fs.ts, which must capture the globalThis._fs mock above.
 const { findRoutes, loadRoutes } = await import("./fileRouter.ts");
 
 test("fileRouter: route precedence order", async () => {
@@ -131,7 +129,7 @@ test("fileRouter: converts filenames to matching patterns and dispatches paramet
       nonMatchPaths: ["/copies/123copy", "/copies/123(copy)extra"],
     },
   ];
-  t.mock.method((document as any).fs, "findFiles", () => cases.map((c) => c.filePath));
+  t.mock.method((globalThis as any)._fs, "findFiles", () => cases.map((c) => c.filePath));
   let params: Record<string, string | undefined> | undefined;
   const routes = await loadRoutes(await findRoutes(), async () => ({
     GET: (req: Request, ctx: Context) => {
@@ -216,7 +214,7 @@ test("fileRouter: filename punctuation matches literally", async (t) => {
       ["/reports/draft/latest"],
     ],
   ];
-  t.mock.method((document as any).fs, "findFiles", () => cases.map(([name]) => name));
+  t.mock.method((globalThis as any)._fs, "findFiles", () => cases.map(([name]) => name));
   const routes = await loadRoutes(await findRoutes(), async (name) => ({
     GET: () => new Response(name),
   }));

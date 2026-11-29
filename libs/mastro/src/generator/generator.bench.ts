@@ -6,8 +6,8 @@ import { tmpdir } from "os";
 import { join } from "path";
 
 import { generate } from "./generator.ts";
-import { createApp } from "./servers/server.ts";
-import { runBench, SyncPage as handler } from "./shared.bench.helpers.ts";
+import { createApp } from "../servers/server.ts";
+import { runBench, SyncPage as handler } from "../shared.bench.helpers.ts";
 
 const tempRoot = await mkdtemp(join(tmpdir(), "mastro-bench-"));
 

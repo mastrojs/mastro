@@ -1,25 +1,22 @@
 /**
- * This module contains all functions related to static site generation.
- * It is used both by the [vscode-extension](../../../vscode-extension/) and
- * by the [static site generator on the CLI](https://mastrojs.github.io/docs/install-setup/#generate-a-static-site).
+ * This module exports the `generate` function that's also used by the
+ * [static site generator CLI](https://mastrojs.github.io/docs/install-setup/#generate-a-static-site).
  * @module
  */
 
 import fs from "node:fs/promises";
-import { dirname, join, posix } from "node:path";
+import { dirname, join } from "node:path";
 
-import { urlPathToFilePath } from "./core/fsHelpers.ts";
-import { routeHandler } from "./core/routeHelpers.ts";
-import type { Mastro } from "./mastro.ts";
-import { chainMiddlewares } from "./middleware.ts";
-import { middlewares } from "./servers/server.ts";
-import type { Handler, Route, Simplify } from "./types/mastro.d.ts";
-import type { Context, GeneratorCtxSimple } from "./types/middleware.d.ts";
+import { urlPathToFilePath } from "../core/fsHelpers.ts";
+import { routeHandler } from "../core/routeHelpers.ts";
+import type { Mastro } from "../mastro.ts";
+import { chainMiddlewares } from "../middleware.ts";
+import type { Handler, Simplify } from "../types/mastro.d.ts";
+import type { Context, GeneratorCtxSimple } from "../types/middleware.d.ts";
+import { staticPathsFromRoute, validateStaticPaths } from "./generatorHelpers.ts";
 
 /**
  * Generate all pages for the static site and write them to disk.
- *
- * Can not be used in the VSCode extension.
  */
 export const generate = async <E extends unknown[], L>(
   app: Mastro<E, L>,
@@ -40,7 +37,7 @@ export const generate = async <E extends unknown[], L>(
   if (ms.every((m) => m.name !== "staticFiles")) {
     // when we get passed an app for Cloudflare Workers or similar, we add staticFiles etc.
     console.info("Did not find a staticFiles middleware, adding defaultMiddlewares.\n");
-    ms.unshift(...middlewares);
+    ms.unshift(...(await import("../servers/server.ts")).middlewares);
   }
 
   const routes = await app.getRoutes();
@@ -75,8 +72,11 @@ export const generate = async <E extends unknown[], L>(
     );
   };
 
-  const routeMiddleware = createRouteMiddleware(routes, ctx.onlyPregenerate);
-  const { assetPaths, otherPaths } = await getPaths(ctx, ...ms, ...routeMiddleware);
+  const routeMiddleware = routes
+    .filter((r) => !ctx.onlyPregenerate || r.pregenerate)
+    .map((r) => ({ ...r, getStaticPaths: () => staticPathsFromRoute(r) }));
+
+  const { assetPaths, otherPaths } = await getPaths(ctx, ...ms, ...routeMiddleware.reverse());
   await renderPages(assetPaths);
   await renderPages(otherPaths);
 
@@ -119,44 +119,3 @@ const generatePage = async <C>(handler: Handler<C>, url: URL, ctx: C) => {
 };
 
 const parseContentDisposition = (val: string | null) => val?.match(/filename="?([^";]+)"?/i)?.[1];
-
-const validateStaticPaths = (name: string, paths: string[], pattern?: URLPattern) => {
-  const prefix = `${name}#getStaticPaths`;
-  const notStringMsg = " must return an array of strings";
-  if (!Array.isArray(paths)) throw Error(prefix + notStringMsg);
-  for (const path of paths) {
-    if (typeof path !== "string") throw Error(prefix + notStringMsg);
-    if (path.includes("#") || path.includes("?") || path.includes("\\")) {
-      throw Error(`${prefix} must return encoded URL paths. Use encodeURIComponent.`);
-    }
-    if (pattern && !pattern.test({ pathname: path })) {
-      throw Error(`${prefix} returned ${path}, which does not match its route`);
-    }
-    if (!path.endsWith("/") && !posix.extname(path) && !path.startsWith("/.well-known/")) {
-      const advice = /\.server\.(js|ts)$/.test(name)
-        ? `Consider renaming ${name} to ${name.replace(/\.server\.(js|ts)$/, ".html.server.$1")}.`
-        : "Consider using URL paths ending in .html or /.";
-      console.warn(`\nWARNING: ${name} has path ${path} without file extension.
-  ${advice}\n`);
-    }
-  }
-  return paths;
-};
-
-const createRouteMiddleware = <E>(routes: Route<Context<E>>[], onlyPregen: boolean) =>
-  routes
-    .filter((r) => (!onlyPregen || r.pregenerate) && (r.method === "GET" || r.method === "all"))
-    .map((r) => ({
-      name: r.name,
-      pattern: r.pattern,
-      getStaticPaths: async () => {
-        if (typeof r.getStaticPaths === "function") return r.getStaticPaths();
-        if (hasRouteParams.test(r.pattern.pathname)) throw Error(r.name + staticPathErrMsg);
-        return [r.pattern.pathname.replace(/\\(.)/g, "$1")]; // unescape URLPattern syntax
-      },
-    }))
-    .reverse();
-
-// URLPattern parameters, wildcards, and groups require concrete paths:
-const hasRouteParams = /(?<!\\)[:*{(]/;
-const staticPathErrMsg = " should provide a getStaticPaths function returning an array of strings.";

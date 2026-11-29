@@ -1,4 +1,9 @@
 /**
+ * Because all exports from fs.ts are exported from "@mastrojs/mastro", we put some internals here.
+ * @module
+ */
+
+/**
  * Internal branded type of a decoded, project-relative filesystem path.
  */
 export type FilePath = string & { readonly __filePath: unique symbol };
@@ -20,5 +25,5 @@ export const normalizeSlashes = (path: string): string =>
   sep === "\\" ? path.replaceAll("\\", "/") : path;
 
 /** Backslash on Windows, forward slash everywhere else */
-export const sep: "/" | "\\" =
-  typeof process !== "undefined" && process.platform === "win32" ? "\\" : "/";
+export const sep: "/" | "\\" = /* @__PURE__ */ (() =>
+  typeof process !== "undefined" && process.platform === "win32" ? "\\" : "/")();

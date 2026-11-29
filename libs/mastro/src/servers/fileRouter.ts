@@ -15,8 +15,10 @@ export const loadFileRoutes = async (): Promise<Route[]> => {
   return loadRoutes(await findRoutes(), loader);
 };
 
-export const findRoutes = async (): Promise<FileRoute[]> => {
-  const files = await findFiles(["routes/**/*.server.{ts,js}", "routes/**/.*/**/*.server.{ts,js}"]);
+export const findRoutes = async (
+  pattern: string | string[] = ["routes/**/*.server.{ts,js}", "routes/**/.*/**/*.server.{ts,js}"],
+): Promise<FileRoute[]> => {
+  const files = await findFiles(pattern);
   if (files.length === 0) console.warn(noRt);
   return files.map(urlPathToFilePath).sort(cmp).map((n) => ({ name: n, pathname: toPattern(n) }));
 };

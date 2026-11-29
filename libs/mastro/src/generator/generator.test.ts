@@ -6,17 +6,18 @@ import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { pathToFileURL } from "node:url";
 
-import { html } from "./core/html.ts";
-import { asset, htmlToResponse } from "./core/responses.ts";
-import { generate } from "./generator.ts";
-import { Mastro } from "./mastro.ts";
-import { loadRoutes } from "./servers/fileRoutes.ts";
+import { generate } from "@mastrojs/mastro/generator";
+
+import { html } from "../core/html.ts";
+import { asset, htmlToResponse } from "../core/responses.ts";
+import { Mastro } from "../mastro.ts";
+import { loadRoutes } from "../servers/fileRoutes.ts";
 import {
   createApp,
   createFileRouterApp,
   middlewares as defaultMiddlewares,
-} from "./servers/server.ts";
-import type { Context, Middleware } from "./types/middleware.d.ts";
+} from "../servers/server.ts";
+import type { Context, Middleware } from "../types/middleware.d.ts";
 
 test("generate: programmatic router with createApp", async (t) => {
   await withTestEnvironment(t, async (outFolder, warnings, errors) => {
@@ -281,7 +282,7 @@ for (const factory of [createApp, createFileRouterApp]) {
 
         // Simulate server startup after the build, with a fresh module-level directory check.
         const { staticFiles } = await import(
-          `./middlewares/staticFiles/staticFiles.ts?startup=${encodeURIComponent(cwd)}`
+          `../middlewares/staticFiles/staticFiles.ts?startup=${encodeURIComponent(cwd)}`
         );
         const server = new Mastro({ routes: app.getRoutes() });
         for (const middleware of app.getMiddlewares()) {
@@ -360,7 +361,7 @@ test("generate: file routes can read files using encoded URLPattern slugs", asyn
     await writeFile(
       join(cwd, "routes", "posts", "[slug]", "index.server.ts"),
       `
-      import { readTextFile } from ${JSON.stringify(new URL("./core/fs.ts", import.meta.url).href)};
+      import { readTextFile } from ${JSON.stringify(new URL("../core/fs.ts", import.meta.url).href)};
       export const getStaticPaths = () => ['/posts/' + encodeURIComponent(${JSON.stringify(name)}) + '/'];
       export const GET = async (req) => {
         const { slug } = new URLPattern({ pathname: '/posts/:slug/' }).exec(req.url).pathname.groups;
@@ -371,7 +372,7 @@ test("generate: file routes can read files using encoded URLPattern slugs", asyn
     const script = `
       import assert from 'node:assert/strict';
       import { generate } from ${JSON.stringify(new URL("./generator.ts", import.meta.url).href)};
-      import { createFileRouterApp } from ${JSON.stringify(new URL("./servers/server.ts", import.meta.url).href)};
+      import { createFileRouterApp } from ${JSON.stringify(new URL("../servers/server.ts", import.meta.url).href)};
       const app = createFileRouterApp();
       assert.equal(await generate(app), true);
     `;
@@ -404,7 +405,7 @@ test("generator: encodes filesystem names and decodes generated output exactly o
     const script = `
       import assert from 'node:assert/strict';
       import { generate } from ${JSON.stringify(new URL("./generator.ts", import.meta.url).href)};
-      import { createApp } from ${JSON.stringify(new URL("./servers/server.ts", import.meta.url).href)};
+      import { createApp } from ${JSON.stringify(new URL("../servers/server.ts", import.meta.url).href)};
       const app = createApp()
         .get('/hello%20world/', () => new Response('page'))
         .get('/download', () => new Response('download', {
@@ -519,7 +520,7 @@ test("generate: writes fingerprinted assets and their URL mapping for production
       import assert from 'node:assert/strict';
       import { readFile } from 'node:fs/promises';
       import { generate } from ${JSON.stringify(new URL("./generator.ts", import.meta.url).href)};
-      import { createApp } from ${JSON.stringify(new URL("./servers/server.ts", import.meta.url).href)};
+      import { createApp } from ${JSON.stringify(new URL("../servers/server.ts", import.meta.url).href)};
       const app = createApp();
       assert.equal(await generate(app, { onlyPregenerate: true }), true);
       const hashes = JSON.parse(await readFile('generatedAssets.json', 'utf8'));
@@ -543,8 +544,8 @@ test("generate: writes fingerprinted assets and their URL mapping for production
     const serveScript = `
       import assert from 'node:assert/strict';
       import { readFile } from 'node:fs/promises';
-      import { asset } from ${JSON.stringify(new URL("./core/responses.ts", import.meta.url).href)};
-      import { createApp, createFileRouterApp } from ${JSON.stringify(new URL("./servers/server.ts", import.meta.url).href)};
+      import { asset } from ${JSON.stringify(new URL("../core/responses.ts", import.meta.url).href)};
+      import { createApp, createFileRouterApp } from ${JSON.stringify(new URL("../servers/server.ts", import.meta.url).href)};
       const hashes = JSON.parse(await readFile('generatedAssets.json', 'utf8'));
       for (const factory of [createApp, createFileRouterApp]) {
         const handler = factory().createHandler({ environment: 'production' });

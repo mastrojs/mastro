@@ -17,13 +17,13 @@ The `@mastrojs/mastro` package [main entry point](index.ts) exports the [Mastro 
 - [`responses.ts`](core/responses.ts) – helper functions to create standard [Response](https://developer.mozilla.org/en-US/docs/Web/API/Response) objects.
 
 
-## Middlewares
+## Middleware
 
-[`middlewares/`](middlewares) contains a few default middlewares (e.g. for handling static files) that are used when running the static site generator or the Node.js server. They are exported under `@mastrojs/server`;
+[`middlewares/`](middlewares) contains a few default middlewares (e.g. for handling static files) that are used when running the static site generator or the Node.js server. They are exported under `@mastrojs/mastro/server`;
 
 
 ## Static site generator and server
 
-- [`cli.ts`](cli.ts) contains the command line interface (e.g. `mastro generate`) that calls `generator.ts` internally.
-- [`generator.ts`](generator.ts) contains the static site generation code.
+- [`cli.ts`](cli.ts) contains the command line interface (e.g. `mastro generate`), which under the hood calls `generator.ts`.
+- [`generator.ts`](generator/generator.ts) contains the static site generation code.
 - [`servers/server.ts`](servers/server.ts) exports helpers suited for starting a Node.js server: `createApp`, `createFileRouterApp` and the default middlewares.

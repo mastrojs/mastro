@@ -2,24 +2,20 @@
  * Lightweight wrapper around Node.js's file system functions. But for better interoperability
  * with incoming URL paths, input and output paths of these functions use URL encoding.
  *
- * - Implementation uses RPC for the [vscode-extension](../../../../vscode-extension/README.md).
+ * - A filesystem supplied as globalThis._fs takes precedence, e.g. RPC for the
+ *   [vscode-extension](../../../vscode-extension/README.md).
  * - Cloudflare Workers work with Node.js compatibility.
- * - For Service Workers (where there is no filesystem), we fall back to undefined
+ * - For Service Workers (where there is no filesystem), we fall back to null
  * and skip Node.js imports so the module can still load.
  */
 import type { StandardSchemaV1 } from "../types/standard-schema.d.ts";
 import { normalizeSlashes, sep, urlPathToFilePath } from "./fsHelpers.ts";
 
-const nodeFs = "node:fs/promises"; // In a variable to prevent bundling by esbuild
-const cf = "Cloudflare-Workers";
-// @ts-expect-error WorkerGlobalScope
-const worker = typeof self !== "undefined" && self.WorkerGlobalScope && navigator.userAgent !== cf;
-const isWebOrWorker = typeof document === "object" || worker;
-
-const fs = isWebOrWorker
-  ? undefined
-  : (import(nodeFs) as Promise<typeof import("node:fs/promises")>);
-const vscodeExtensionFs = typeof document === "object" ? (document as any).fs : undefined;
+const fs: Promise<typeof import("node:fs/promises")> = /* @__PURE__ */ (() => {
+  const wkr = "WorkerGlobalScope" in globalThis && navigator.userAgent !== "Cloudflare-Workers";
+  const nfs = "node:fs/promises"; // In a variable to prevent bundling by esbuild
+  return (globalThis as any)._fs || (typeof window === "object" || wkr ? null : import(nfs));
+})();
 
 /**
  * Read the directory on the local file system and return its files,
@@ -28,7 +24,6 @@ const vscodeExtensionFs = typeof document === "object" ? (document as any).fs : 
  * Input is a URL path relative to project root. Returned filenames are URL-encoded.
  */
 export const readDir = async (path: string): Promise<string[]> => {
-  if (!fs) return (await vscodeExtensionFs.readDir(urlPathToFilePath(path))).map(toUrlPath);
   const files = await (await fs).readdir(urlPathToFilePath(path), { withFileTypes: true });
   return files
     .filter((file) => !file.isSymbolicLink() && !file.isDirectory() && file.name[0] !== ".")
@@ -41,9 +36,7 @@ export const readDir = async (path: string): Promise<string[]> => {
  * Input is a URL path relative to project root.
  */
 export const readTextFile = async (path: string): Promise<string> =>
-  fs
-    ? (await fs).readFile(urlPathToFilePath(path), { encoding: "utf8" })
-    : vscodeExtensionFs.readTextFile(urlPathToFilePath(path));
+  (await fs).readFile(urlPathToFilePath(path), { encoding: "utf8" });
 
 /**
  * Return the contents of a binary file on the local file system.
@@ -51,9 +44,7 @@ export const readTextFile = async (path: string): Promise<string> =>
  * Input is a URL path relative to project root.
  */
 export const readFile = async (path: string): Promise<Uint8Array<ArrayBufferLike>> =>
-  fs
-    ? (await fs).readFile(urlPathToFilePath(path))
-    : vscodeExtensionFs.readFile(urlPathToFilePath(path));
+  (await fs).readFile(urlPathToFilePath(path));
 
 /**
  * Return the file paths on the local file system, relative to the current working directory,
@@ -73,7 +64,7 @@ export const findFiles = async (
   opts?: { followSymlinks?: boolean },
 ): Promise<string[]> => {
   pattern = typeof pattern === "string" ? validatePattern(pattern) : pattern.map(validatePattern);
-  if (!fs) return ((await vscodeExtensionFs.findFiles(pattern, opts))).map(toUrlPath).sort();
+  if ("findFiles" in fs) return (await (fs as any).findFiles(pattern, opts)).map(toUrlPath).sort();
   const paths: string[] = [];
   for await (const entry of (await fs).glob(pattern, { ...opts, withFileTypes: true })) {
     if (entry.isFile()) {

@@ -29,7 +29,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./generator": "./src/generator.ts",
+    "./generator": "./src/generator/generator.ts",
     "./server": "./src/servers/server.ts",
     "./file-routes": "./src/servers/fileRoutes.ts"
   },
@@ -44,8 +44,8 @@
         "default": "./dist/index.js"
       },
       "./generator": {
-        "types": "./dist/generator.d.ts",
-        "default": "./dist/generator.js"
+        "types": "./dist/generator/generator.d.ts",
+        "default": "./dist/generator/generator.js"
       },
       "./server": {
         "types": "./dist/servers/server.d.ts",

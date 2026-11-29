@@ -3,11 +3,12 @@
   "displayName": "Mastro",
   "description": "Build static websites in your browser using vscode.dev or github.dev",
   "icon": "icon.png",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "publisher": "mastro",
   "repository": {
     "url": "https://github.com/mastrojs/mastro.git",
-    "type": "git"
+    "type": "git",
+    "directory": "libs/vscode-extension"
   },
   "engines": {
     "vscode": "^1.96.0"
@@ -16,13 +17,14 @@
     "Other",
     "Education"
   ],
-  "browser": "./out/extension.js",
+  "browser": "./src/extension.js",
   "files": [
     "LICENSE.md",
     "icon.png",
     "package.json",
     "README.md",
-    "out/extension.js"
+    "src/**/*.js",
+    "dist/**"
   ],
   "contributes": {
     "commands": [
@@ -34,19 +36,18 @@
     ]
   },
   "scripts": {
-    "open-in-browser": "npm run build; vscode-test-web --open-devtools --extensionDevelopmentPath=. ../examples/hello-world/",
-    "package": "npx @vscode/vsce package",
-    "publish": "npx @vscode/vsce publish minor",
-    "vscode:prepublish": "npm run build",
-    "build": "tsc -p .",
-    "watch": "tsc -watch -p ."
+    "open-in-browser": "pnpm run prepack && vscode-test-web --open-devtools --extensionDevelopmentPath=. test/fixture/",
+    "package": "pnpm run prepack && pnpm dlx @vscode/vsce package --no-dependencies",
+    "publish": "pnpm run prepack && pnpm dlx @vscode/vsce publish minor --no-dependencies",
+    "check": "tsc",
+    "prepack": "rm -rf dist && esbuild src/mastro.js --bundle --minify --format=esm '--external:node:*' --outfile=dist/mastro.min.js",
+    "test": "pnpm run prepack && node --test 'test/*.test.mjs'"
   },
   "devDependencies": {
+    "@mastrojs/mastro": "^0",
     "@types/vscode": "^1.96.0",
     "@vscode/test-web": "*",
-    "typescript": "^5.9.3"
-  },
-  "volta": {
-    "node": "24.15.0"
+    "esbuild": "^0",
+    "playwright": "^1"
   }
 }

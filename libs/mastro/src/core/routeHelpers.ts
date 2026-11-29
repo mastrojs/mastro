@@ -1,3 +1,8 @@
+/**
+ * Because all exports from mastro.ts are exported publicly, we put some internal helpers here.
+ * @module
+ */
+
 import type { Handler, Route } from "../types/mastro.d.ts";
 import type { Context } from "../types/middleware.d.ts";
 

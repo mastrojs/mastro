@@ -2,6 +2,7 @@ packages:
   - "libs/*"
   - "examples/*"
 allowBuilds:
+  "@playwright/browser-chromium": true
   esbuild: true
   workerd: true
 linkWorkspacePackages: true
