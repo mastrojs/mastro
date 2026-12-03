@@ -1,5 +1,5 @@
 /**
- * Shared helper functions that are used both by generator.ts and the vscode extension.
+ * Shared helper functions that are used by both generator.ts and the vscode extension.
  * @module
  */
 

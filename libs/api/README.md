@@ -18,22 +18,27 @@ No bundler required, as only types are shared between the client and server.
 
 Place the following into `routes/todo/[id].server.ts` (this is using a vendored [validate.js](https://github.com/jakelazaroff/validate.js)).
 
- ```ts
+```ts
+import { jsonRoute } from "@mastrojs/api/server";
 import { Err, Ok } from "@mastrojs/result";
+
 import { boolean, object, optional, string } from "../../validate.js";
 
 export type TodoPatch = typeof PATCH;
-export const { PATCH } = jsonRoute({
-  method: "PATCH",
-  path: `/todo/${"id" as string}`,
-  params: object({ id: string }),
-  body: object({ done: optional(boolean), title: optional(string) }),
-}, async ({ body, params }) => {
-  const { done, title } = body;
-  const { id } = params;
-  const updatedTodo = await db.updateTodo(id, { done, title });
-  return updatedTodo ? Ok(updatedTodo) : Err("Not found", 404);
-});
+export const { PATCH } = jsonRoute(
+  {
+    method: "PATCH",
+    path: `/todo/${"id" as string}`,
+    params: object({ id: string }),
+    body: object({ done: optional(boolean), title: optional(string) }),
+  },
+  async ({ body, params }) => {
+    const { done, title } = body;
+    const { id } = params;
+    const updatedTodo = await db.updateTodo(id, { done, title });
+    return updatedTodo ? Ok(updatedTodo) : Err("Not found", 404);
+  },
+);
 ```
 
 ### Client-side part
@@ -44,7 +49,7 @@ For example in `routes/todo-list.client.ts`:
 import { fetchApi } from "@mastrojs/api/client";
 import type { TodoPatch } from "./todo/[id].server.ts";
 
-// onUpdate:
+// e.g. in an onclick handler:
 const res = await fetchApi<TodoPatch>("PATCH", `/todo/${todo.id}`, todo);
 ```
 

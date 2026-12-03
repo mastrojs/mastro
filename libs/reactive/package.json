@@ -4,7 +4,7 @@
   "description": "A tiny reactive GUI library for MPAs.",
   "scripts": {
     "check": "tsc --noEmit",
-    "prepack": "node ../../prepack.ts && esbuild src/reactive.ts --bundle --format=esm --outfile=dist/dist/reactive.js && esbuild src/reactive.ts --bundle --minify --format=esm --outfile=dist/dist/reactive.min.js",
+    "prepack": "node ../../prepack.ts && rm dist/dist/reactive.util.* && esbuild src/reactive.ts --bundle --format=esm --outfile=dist/dist/reactive.js && esbuild src/reactive.ts --bundle --minify --format=esm --outfile=dist/dist/reactive.min.js",
     "test": "node --test 'src/**/*.test.ts'"
   },
   "homepage": "https://mastrojs.github.io/reactive/",

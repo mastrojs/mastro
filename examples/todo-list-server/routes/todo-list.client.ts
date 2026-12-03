@@ -32,7 +32,7 @@ globalThis.customElements?.define(
 
     async toggleTodo(i: number, e: Event) {
       const todos = [...this.todos()];
-      const todo = todos[i];
+      const todo = todos[i]!;
       todo.done = (e.target as HTMLInputElement).checked;
 
       // optimistically update GUI

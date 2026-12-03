@@ -10,4 +10,4 @@ There are two stages:
 
 Entry-point for both is [server.ts](server.ts)
 
-See the [Mastro Cloudflare template](https://github.com/mastrojs/template-basic-cloudflare) for more info.
+See the [Mastro Cloudflare template](../basic-cloudflare) for more info.

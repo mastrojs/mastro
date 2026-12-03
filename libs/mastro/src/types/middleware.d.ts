@@ -20,11 +20,14 @@ import type { Handler } from "./mastro.d.ts";
  * However, Mastro's middleware API is explicitly modelled after a network proxy. Thinking
  * of your middleware as a network proxy may be easier than the onion call chain described above.
  *
- * If you use the `createApp` or `createFileRouterApp` factory from `@mastrojs/mastro/server`,
- * be aware that the middleware they set will run before the ones you add later (e.g. static files
- * will be served by the static file middleware without ever hitting your later middleware).
- * If that's a problem, use `new Mastro()` directly, import the default middlewares you need from
- * `@mastrojs/mastro/server`, and add them in the desired order.
+ * For Node.js, Mastro comes with [built-in middleware](https://github.com/mastrojs/mastro/tree/main/libs/mastro/src/middlewares)
+ * that is added when you call `createApp()` or `createFileRouterApp()` in your `server.ts` file.
+ * Be aware that this built-in middleware will run before middleware you add later with `.use()`
+ * – for example static files will be served by the static file middleware without ever hitting
+ * your middleware further down the stack.
+ * If that's a problem, replace `createApp`/`createFileRouterApp` with `new Mastro()`,
+ * import the [default middlewares you need from `@mastrojs/mastro/server`](https://github.com/mastrojs/mastro/blob/main/libs/mastro/src/servers/server.ts),
+ * and add them in the desired order.
  *
  * The simplest middleware, which doesn't do anything, is:
  *
