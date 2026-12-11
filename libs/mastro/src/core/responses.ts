@@ -24,16 +24,6 @@ export const htmlToResponse = (
 ): Response => htmlResponse(renderToStream(node), status, headers);
 
 /**
- * Create a standard {@link Response} object with `Content-Type: application/json`.
- */
-export const jsonResponse = (
-  body: object,
-  status = 200,
-  headers?: Record<string, string> | Headers,
-): Response =>
-  new Response(JSON.stringify(body), { status, headers: contentType("application/json", headers) });
-
-/**
  * Create a standard {@link Response} object to stream an `AsyncIterable` of JSON data as
  * [server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events).
  */

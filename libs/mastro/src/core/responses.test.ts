@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { htmlResponse, jsonResponse, mapIterable, sseResponse } from "./responses.ts";
+import { htmlResponse, mapIterable, sseResponse } from "./responses.ts";
 
 test("htmlResponse", async () => {
   for (const headers of customHeaders) {
@@ -10,16 +10,6 @@ test("htmlResponse", async () => {
     assert.equal(res.headers.get("X-Custom"), "value");
     assert.equal(res.headers.get("Content-Type"), "text/html; charset=utf-8");
     assert.equal(await res.text(), "<p>hi</p>");
-  }
-});
-
-test("jsonResponse", async () => {
-  for (const headers of customHeaders) {
-    const res = jsonResponse({ message: "hi" }, 201, headers);
-    assert.equal(res.status, 201);
-    assert.equal(res.headers.get("X-Custom"), "value");
-    assert.equal(res.headers.get("Content-Type"), "application/json");
-    assert.deepEqual(await res.json(), { message: "hi" });
   }
 });
 

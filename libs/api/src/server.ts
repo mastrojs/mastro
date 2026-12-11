@@ -4,7 +4,7 @@
  */
 
 // deno-lint-ignore-file no-explicit-any
-import { type Context, type Handler, jsonResponse } from "@mastrojs/mastro";
+import { type Context, type Handler } from "@mastrojs/mastro";
 import { Err, type Result } from "@mastrojs/result";
 
 import type { Method } from "./client.ts";
@@ -122,6 +122,6 @@ export type JsonRoute<
 
 const response = (res: Result<object>): Response =>
   res.ok
-    ? jsonResponse(res.val)
+    ? Response.json(res.val)
     // JSON.stringify({ cause: Error("no") }) gives {"cause":{}} so we're not leaking stack traces:
-    : jsonResponse(res, res.statusCode || 500);
+    : Response.json(res, { status: res.statusCode || 500 });
